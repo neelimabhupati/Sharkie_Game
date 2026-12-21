@@ -4,6 +4,7 @@ body {
     align-items: center;
     justify-content: center;
     min-height: 100vh;
+    min-height: 100dvh;
     margin: 0;
     font-family: 'Luckiest Guy', Arial, Helvetica, sans-serif;
 

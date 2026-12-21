@@ -24,7 +24,7 @@ Move Sharkie through the underwater level, collect items, avoid enemies, and def
 | Bubble attack (Pufferfish and Jellyfish) | `Q` | Bubble |
 | Poison attack (Endboss) | `E` | Poison bubble |
 
-Each poison bottle gives one poison bubble. Collect at least four and hit the Endboss four times to defeat it.
+Each poison bottle gives one poison bubble. Four poison bubbles or eight tail slaps defeat the Endboss. Swim away when it attacks.
 
 ## Getting Started
 

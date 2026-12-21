@@ -71,9 +71,6 @@ class World extends WorldInteractions {
     /** Sound played when the character is hurt. */
     hurtSound = new Audio("./assets/audio/hurt.mp3");
 
-    /** Sound used during the Endboss fight. */
-    fightSound = new Audio("./assets/audio/fight.mp3");
-
     /** Whether the character's death sound has started playing. */
     deadSoundStarted = false;
 

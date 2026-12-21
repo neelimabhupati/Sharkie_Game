@@ -28,10 +28,11 @@ class WorldInteractions {
      * @param {MovableObject} enemy - The enemy to check.
      */
     handleEnemyCollision(enemy) {
-        if (enemy.dead) return;
+        if (enemy.dead || enemy.defeated) return;
         if (this.checkFinAttackCollision(enemy)) return;
         if (!this.character.isColliding(enemy)) return;
         this.damageCharacter();
+        if (enemy instanceof Endboss) enemy.retreat();
     }
 
     /** Plays the sound when an enemy is defeated. */
@@ -45,15 +46,15 @@ class WorldInteractions {
      * Checks whether the character's fin attack hits an enemy.
      *
      * @param {MovableObject} enemy - The enemy to check.
-     * @returns {boolean} True if the fin attack hits and defeats the enemy.
+     * @returns {boolean} True if the fin attack hits the enemy.
      */
     checkFinAttackCollision(enemy) {
-        if (enemy instanceof Endboss) return false;
         if (!this.character.finAttackActive) return false;
         if (this.character.finAttackHits.has(enemy)) return false;
         if (!this.character.isFinSlapColliding(enemy)) return false;
         this.character.finAttackHits.add(enemy);
-        this.defeatEnemy(enemy);
+        if (enemy instanceof Endboss) this.slapEndboss(enemy);
+        else this.defeatEnemy(enemy);
         return true;
     }
 
@@ -166,7 +167,29 @@ class WorldInteractions {
      * @param {ThrowableObject} bubble - The thrown bubble.
      */
     hitEndboss(boss, bubble) {
-        if (!bubble.isPoisoned || !boss.hitByBubbles()) return;
+        if (!bubble.isPoisoned) return;
+        boss.retreat();
+        this.damageEndboss(boss, 1);
+    }
+
+    /**
+     * Damages the Endboss with a tail slap, which counts as half a poison bubble.
+     *
+     * @param {Endboss} boss - The Endboss that was hit.
+     */
+    slapEndboss(boss) {
+        this.playEnemyHitSound();
+        this.damageEndboss(boss, 0.5);
+    }
+
+    /**
+     * Damages the Endboss and finishes the fight when it is defeated.
+     *
+     * @param {Endboss} boss - The Endboss that was hit.
+     * @param {number} damage - Damage measured in poison-bubble hits.
+     */
+    damageEndboss(boss, damage) {
+        if (!boss.takeDamage(damage)) return;
         setTimeout(() => this.finishEndboss(boss), 1500);
     }
 

@@ -16,7 +16,31 @@ class Endboss extends MovableObject {
     /** Vertical position of the boss on the screen. */
     y = -130;
 
-    /** Number of times the boss has been hit. */
+    /** Horizontal offset of the boss's collision box. */
+    collisionOffsetX = 25;
+
+    /** Vertical offset of the boss's collision box. */
+    collisionOffsetY = 240;
+
+    /** Width of the boss's collision box. */
+    collisionWidth = 190;
+
+    /** Height of the boss's collision box. */
+    collisionHeight = 225;
+
+    /** Horizontal position the boss returns to after an attack. */
+    homeX = 2400;
+
+    /** Pixels the boss moves per frame while attacking. */
+    attackSpeed = 6;
+
+    /** Pixels the boss moves per frame while swimming back. */
+    returnSpeed = 4;
+
+    /** Horizontal position where the current attack ends. */
+    attackTargetX = 0;
+
+    /** Damage taken so far, measured in poison-bubble hits. */
     hits = 0;
 
     /** Whether the boss has been defeated. */
@@ -40,7 +64,7 @@ class Endboss extends MovableObject {
     /** Current frame index of the intro animation. */
     introFrame = 0;
 
-    /** Current phase of the boss: waiting, introduce, floating, or attack. */
+    /** Current phase of the boss: waiting, introduce, floating, attack, or return. */
     phase = "waiting";
 
     /** Current attack animation frame. */
@@ -123,29 +147,29 @@ class Endboss extends MovableObject {
         this.loadImages(this.IMAGES_DEAD);
         this.loadImages(this.IMAGES_INTRODUCE);
         this.loadImages(this.IMAGES_ATTACK);
-        this.x = 2500;
+        this.x = this.homeX;
         this.animate();
     }
 
     /**
-     * Starts the boss animation cycle using a repeating interval.
+     * Starts the boss animation cycle and its smooth movement.
      */
     animate() {
         setInterval(() => this.updateBoss(), 300);
+        setInterval(() => this.moveBoss(), 1000 / 60);
     }
 
     /**
      * Updates the boss state each tick.
-     * The boss checks defeat, chase behavior, waiting state, intro, hurt state,
-     * and then the current battle phase.
+     * The boss checks defeat, waiting state, intro, and the current battle phase;
+     * the hurt animation replaces the phase animation for a moment.
      */
     updateBoss() {
         if (this.defeated) return;
-        if (this.chaseSharkieIfNeeded()) return;
         if (this.waitForSharkie()) return;
         if (this.updateIntroduction()) return;
-        if (this.playHurtIfNeeded()) return;
         this.updateCurrentPhase();
+        this.playHurtIfNeeded();
     }
 
     /**
@@ -160,14 +184,10 @@ class Endboss extends MovableObject {
     }
 
     /**
-     * Plays the hurt animation while the boss is temporarily stunned.
-     *
-     * @returns {boolean} True if the boss is hurt and animation is active.
+     * Plays the hurt animation for a moment after a hit.
      */
     playHurtIfNeeded() {
-        if (Date.now() >= this.hurtUntil) return false;
-        this.playAnimation(this.IMAGES_HURT);
-        return true;
+        if (Date.now() < this.hurtUntil) this.playAnimation(this.IMAGES_HURT);
     }
 
     /**
@@ -175,7 +195,8 @@ class Endboss extends MovableObject {
      */
     updateCurrentPhase() {
         if (this.phase === "floating") this.updateFloating();
-        if (this.phase === "attack") this.updateAttack();
+        if (this.phase === "attack") this.playAttackFrame();
+        if (this.phase === "return") this.playAnimation(this.IMAGES_WALKING);
     }
 
     /**
@@ -190,34 +211,6 @@ class Endboss extends MovableObject {
         this.phase = "introduce";
         this.introFrame = 0;
         return false;
-    }
-
-    /**
-     * Chases the player if the boss is triggered by the world state.
-     *
-     * @returns {boolean} True when chasing logic is active.
-     */
-    chaseSharkieIfNeeded() {
-        if (!this.world || this.world.replyShownAt === null) return false;
-        if (this.world.character.hasEnoughBubbles()) return false;
-        this.chaseSharkie();
-        return true;
-    }
-
-    /**
-     * Moves the boss toward the player and triggers the attack animation.
-     */
-    chaseSharkie() {
-        const sharkie = this.world.character;
-        const targetX = sharkie.x + sharkie.width - 40;
-
-        if (this.x <= targetX) {
-            this.world.gameLost = true;
-            return;
-        }
-
-        this.x = Math.max(targetX, this.x - 20);
-        this.playAttackFrame();
     }
 
     /**
@@ -245,38 +238,78 @@ class Endboss extends MovableObject {
     }
 
     /**
-     * Keeps the boss floating and switches to attack phase after the time window ends.
+     * Keeps the boss floating until it can attack.
      */
     updateFloating() {
         this.playAnimation(this.IMAGES_WALKING);
-        if (Date.now() < this.phaseEndsAt) return;
+        if (this.canAttack()) this.startAttack();
+    }
+
+    /**
+     * Checks whether the pause between attacks is over and the player is in reach.
+     * The first attack waits until the dialogue could be read.
+     *
+     * @returns {boolean} True if the boss can attack.
+     */
+    canAttack() {
+        if (Date.now() < this.phaseEndsAt || this.messageShownAt === null) return false;
+        if (Date.now() - this.messageShownAt < 5000) return false;
+        return this.isBossVisible() && !this.world.character.isDead();
+    }
+
+    /**
+     * Starts an attack toward the player's current position.
+     */
+    startAttack() {
         this.phase = "attack";
         this.attackFrame = 0;
+        this.attackTargetX = this.world.character.x + 100;
     }
 
     /**
-     * Moves the boss toward the player during the attack phase and triggers phase transitions.
+     * Moves the boss toward the player or back home, depending on the phase.
      */
-    updateAttack() {
-        this.x = Math.max(2200, this.x - 3);
-        this.playAttackFrame();
-
-        if (this.attackFrame === 0) {
-            this.phase = "floating";
-            this.phaseEndsAt = Date.now() + 50;
-        }
+    moveBoss() {
+        if (this.defeated) return;
+        if (this.phase === "attack") this.moveToTarget();
+        if (this.phase === "return") this.moveHome();
     }
 
     /**
-     * Applies damage when the boss is hit by a poison bubble
-     * and updates the boss's health bar.
+     * Moves the boss forward until it reaches the attack target.
+     */
+    moveToTarget() {
+        this.x -= this.attackSpeed;
+        if (this.x <= this.attackTargetX) this.retreat();
+    }
+
+    /**
+     * Moves the boss home and starts the pause before the next attack.
+     */
+    moveHome() {
+        this.x = Math.min(this.homeX, this.x + this.returnSpeed);
+        if (this.x < this.homeX) return;
+        this.phase = "floating";
+        this.phaseEndsAt = Date.now() + 2500;
+    }
+
+    /**
+     * Ends a running attack and sends the boss back home.
+     */
+    retreat() {
+        if (this.phase === "attack") this.phase = "return";
+    }
+
+    /**
+     * Applies damage to the boss and updates its health bar.
      *
+     * @param {number} damage - Damage measured in poison-bubble hits.
      * @returns {boolean} True if the boss was defeated; otherwise, false.
      */
-    hitByBubbles() {
+    takeDamage(damage) {
         if (this.defeated) return false;
 
-        this.hits++;
+        this.hits += damage;
         this.hurtUntil = Date.now() + 800;
         this.world.endbossStatusBar.setPercentage(
             100 - (this.hits / this.maxHits) * 100
@@ -456,7 +489,7 @@ class Endboss extends MovableObject {
         ctx.fillStyle = "#073b66";
         ctx.font = "bold 16px Arial";
         ctx.textAlign = "center";
-        ctx.fillText("You can only defeat me", x + 110, y + 28);
-        ctx.fillText(`with ${this.maxHits} poison bubbles!`, x + 110, y + 52);
+        ctx.fillText(`${this.maxHits} poison bubbles or`, x + 110, y + 28);
+        ctx.fillText(`${this.maxHits * 2} tail slaps to beat me!`, x + 110, y + 52);
     }
 }

@@ -9,7 +9,7 @@ const homeBgm = new Audio(
     "./assets/audio/Home screen_bgm.mp3"
 );
 homeBgm.loop = true;
-homeBgm.volume = 0.4;
+homeBgm.volume = 1;
 
 
 const gameBgm = new Audio(
@@ -22,7 +22,7 @@ const bossBgm = new Audio(
     "./assets/audio/endboss_bgm.mp3"
 );
 bossBgm.loop = true;
-bossBgm.volume = 1;
+bossBgm.volume = 0.25;
 
 const yesHaveBgm = new Audio(
     "./assets/audio/yes i have.mp3"
@@ -216,7 +216,8 @@ function resumeGameBgm() {
  */
 function canResumeGameBgm() {
     return world &&
-        world.replyShownAt === null &&
+        yesHaveBgm.paused &&
+        !world.character.isDead() &&
         !world.gameLost &&
         !world.gameWon &&
         gameBgm.paused;

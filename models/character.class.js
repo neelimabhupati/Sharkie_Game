@@ -324,11 +324,11 @@ class Character extends MovableObject {
         super.draw(ctx);
         const endboss = this.getEndboss();
         if (!this.canShowReply(endboss)) return;
-        if (this.world.poisonThrownAfterReply) return;
+        if (this.world.poisonThrownAfterReply || this.isReplyOver()) return;
 
         const enoughBubbles = this.hasEnoughBubbles();
         this.startBossReply(enoughBubbles);
-        const showHint = this.shouldShowHint(enoughBubbles);
+        const showHint = this.shouldShowHint();
         this.drawSpeechBubble(ctx, showHint, enoughBubbles);
     }
 
@@ -348,6 +348,12 @@ class Character extends MovableObject {
         if (this.otherDirection || !endboss) return false;
         if (endboss.messageShownAt === null) return false;
         return Date.now() - endboss.messageShownAt >= 2000;
+    }
+
+    /** Checks whether the reply and its hint were visible long enough. */
+    isReplyOver() {
+        const shownAt = this.world.replyShownAt;
+        return shownAt !== null && Date.now() - shownAt >= 8000;
     }
 
     /** Checks for enough poison bubbles; the result is fixed once the reply was given. */
@@ -377,7 +383,6 @@ class Character extends MovableObject {
             return;
         }
 
-        stopAllBgm();
         this.playLossSound();
     }
 
@@ -391,11 +396,9 @@ class Character extends MovableObject {
 
     /**
     * Checks whether the attack hint should be displayed.
-    * @param {boolean} enoughBubbles - Whether enough poisoned bubbles were collected.
     * @returns {boolean} Whether the hint should be displayed.
     */
-    shouldShowHint(enoughBubbles) {
-        if (!enoughBubbles || this.world.poisonThrownAfterReply) return false;
+    shouldShowHint() {
         return Date.now() - this.world.replyShownAt >= 3000;
     }
 
@@ -459,14 +462,15 @@ class Character extends MovableObject {
         ctx.font = "bold 16px Arial";
         ctx.textAlign = "center";
 
-        if (showHint) this.drawHintText(ctx, x, y);
+        if (showHint) this.drawHintText(ctx, x, y, enoughBubbles);
         else if (enoughBubbles) this.drawEnoughBubblesText(ctx, x, y);
         else this.drawNotEnoughBubblesText(ctx, x, y);
     }
 
     /** Draws the hint explaining how to defeat the Endboss. */
-    drawHintText(ctx, x, y) {
-        ctx.fillText("Hint: Press E 4 times", x + 110, y + 29);
+    drawHintText(ctx, x, y, enoughBubbles) {
+        const text = enoughBubbles ? "Hint: Press E 4 times" : "Hint: Slap with SPACE";
+        ctx.fillText(text, x + 110, y + 29);
         ctx.fillText("to defeat the Endboss!", x + 110, y + 53);
     }
 

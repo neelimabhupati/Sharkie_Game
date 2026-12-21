@@ -3,7 +3,7 @@
     body {
         box-sizing: border-box;
         justify-content: center;
-        min-height: 100svh;
+        min-height: 100dvh;
         padding: 12px 0;
     }
 
@@ -37,7 +37,7 @@
     }
 
     #game-container {
-        width: 100vw;
+        width: min(100vw, calc(150dvh - 36px));
     }
 
     #canvas {
@@ -95,9 +95,11 @@
     }
 }
 
-@media (max-width: 768px) and (orientation: portrait) {
+/* touch buttons for phones and tablets */
+@media (pointer: coarse),
+(orientation: landscape) and (max-height: 500px) {
     #touch-controls {
-        position: absolute;
+        position: fixed;
         inset: 0;
         z-index: 3;
         display: block;
@@ -107,12 +109,12 @@
 
     .touch-dpad {
         position: absolute;
-        left: 3%;
-        bottom: 5%;
+        left: 12px;
+        bottom: 12px;
         display: grid;
-        grid-template-columns: repeat(3, clamp(26px, 8vw, 44px));
-        grid-template-rows: repeat(2, clamp(26px, 8vw, 44px));
-        gap: clamp(2px, 1vw, 5px);
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(2, 46px);
+        gap: 5px;
     }
 
     .touch-dpad button,
@@ -120,18 +122,17 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        box-sizing: border-box;
+        padding: 2px 4px;
         border: 2px solid #8fffea;
-        /* border-radius: 12px; */
-        background: rgba(7, 59, 102, 0.75);
+        border-radius: 8px;
+        background: rgba(7, 59, 102, 0.65);
         color: white;
-        /* font: bold clamp(14px, 3vh, 20px) Arial, sans-serif; */
+        font: bold 18px Arial, sans-serif;
         touch-action: none;
         pointer-events: auto;
         user-select: none;
         -webkit-user-select: none;
-        box-sizing: border-box;
-        border-radius: 8px;
-        font: bold clamp(12px, 3vw, 18px) Arial, sans-serif;
     }
 
     .touch-up {
@@ -156,23 +157,19 @@
 
     .touch-actions {
         position: absolute;
-        right: 3%;
-        bottom: 6%;
+        right: 12px;
+        bottom: 12px;
         display: flex;
         flex-direction: column;
         gap: 8px;
     }
 
     .touch-actions button {
-        width: clamp(90px, 25vw, 120px);
-        height: clamp(26px, 8vw, 44px);
-        min-width: 0;
-        min-height: 0;
-        padding: 2px 4px;
-        font-size: clamp(10px, 3vw, 14px);
+        width: 104px;
+        height: 42px;
+        font-size: 13px;
     }
 }
-
 
 @media (max-width: 500px) {
     .info-items {
@@ -180,7 +177,8 @@
     }
 }
 
-@media screen and (max-width: 768px) {
+@media (orientation: portrait) and (max-width: 768px),
+(orientation: portrait) and (pointer: coarse) {
     .rotate-notice {
         position: fixed;
         inset: 0;
@@ -239,5 +237,69 @@
     }
 }
 
+/* phones in landscape: the game fills the height without scrolling */
+@media (orientation: landscape) and (max-height: 500px) {
+    body {
+        padding: 0;
+    }
 
+    h1 {
+        margin: 6px 0;
+        font-size: 24px;
+    }
 
+    .start-screen-content {
+        width: min(94vw, calc((100dvh - 60px) * 1.5));
+    }
+
+    .start-menu {
+        width: 170px;
+        gap: 8px;
+    }
+
+    .start-menu button {
+        padding: 8px 4px;
+        font-size: 16px;
+    }
+
+    #game-container {
+        width: min(100vw, 150dvh);
+    }
+
+    #canvas {
+        border-radius: 0;
+    }
+
+    #fullscreen-button,
+    #home-button,
+    #volume-button,
+    #game-container:fullscreen #fullscreen-button,
+    #game-container:fullscreen #home-button,
+    #game-container:fullscreen #volume-button {
+        top: 10px;
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+    }
+
+    #fullscreen-button,
+    #game-container:fullscreen #fullscreen-button {
+        right: 10px;
+    }
+
+    #home-button,
+    #game-container:fullscreen #home-button {
+        right: 52px;
+    }
+
+    #volume-button,
+    #game-container:fullscreen #volume-button {
+        right: 94px;
+    }
+
+    #replay-button,
+    #game-container:fullscreen #replay-button {
+        padding: 6px 10px;
+        font-size: 32px;
+    }
+}

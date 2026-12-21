@@ -16,7 +16,7 @@ h1 {
 #game-container {
     display: none;
     position: relative;
-    width: min(90vw, 1080px);
+    width: min(90vw, 1080px, calc(150dvh - 36px));
     margin: 0 auto;
 }
 
@@ -164,8 +164,9 @@ h1 {
 
 .start-screen-content {
     position: relative;
-    width: min(90vw, 1080px);
+    width: min(90vw, 1080px, calc((100dvh - 130px) * 1.5));
     max-width: 100%;
+    margin: 0 auto;
 }
 
 .start-screen-content img {
