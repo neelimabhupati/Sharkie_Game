@@ -50,7 +50,7 @@ class Endboss extends MovableObject {
     phaseEndsAt = 0;
 
     /** Number of poison-bubble hits required to defeat the boss. */
-    maxHits = 7;
+    maxHits = 4;
 
     /** Walking animation images for the boss. */
     IMAGES_WALKING = [
@@ -457,6 +457,6 @@ class Endboss extends MovableObject {
         ctx.font = "bold 16px Arial";
         ctx.textAlign = "center";
         ctx.fillText("You can only defeat me", x + 110, y + 28);
-        ctx.fillText("with 7 poison bubbles!", x + 110, y + 52);
+        ctx.fillText(`with ${this.maxHits} poison bubbles!`, x + 110, y + 52);
     }
 }

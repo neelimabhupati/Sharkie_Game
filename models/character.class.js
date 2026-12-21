@@ -14,7 +14,7 @@ class Character extends MovableObject {
     y = 80;
 
     /** Character's movement speed. */
-    speed = 5;
+    speed = 3;
 
     /** Time when the Endboss attack animation started. */
     bossAttackStartedAt = 0;

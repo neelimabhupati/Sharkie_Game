@@ -102,13 +102,25 @@
     <dialog id="game-info">
         <button class="info-close" type="button" onclick="document.getElementById('game-info').close()">×</button>
 
-        <img class="controls-image" src="./images/Grafiken-Sharkie/6.Botones/Instructions 1.png"
-            alt="Arrow keys to move Sharkie, D to attack">
-
         <div class="attack-instructions">
-            <p><strong>SPACE</strong> — Tail-slap enemies</p>
-            <p><strong>D </strong> — Attack the Endboss with poison bubbles</p>
-            <p><strong>↓ DOWN ARROW Button</strong> — Press while colliding with Pufferfish or Jellyfish to stomp them.</p>
+            <ul class="controls-list">
+                <li>
+                    <span class="control-keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+                    <span>Move Sharkie</span>
+                </li>
+                <li>
+                    <span class="control-keys"><kbd>Space</kbd></span>
+                    <span>Tail-slap enemies</span>
+                </li>
+                <li>
+                    <span class="control-keys"><kbd>D</kbd></span>
+                    <span>Throw a poison bubble at the Endboss</span>
+                </li>
+                <li>
+                    <span class="control-keys"><kbd>↓</kbd></span>
+                    <span>Stomp a Pufferfish or Jellyfish while touching it</span>
+                </li>
+            </ul>
             <p>Hit the Endboss 4 times to defeat it.</p>
         </div>
 
@@ -116,11 +128,11 @@
             <div class="info-item">
                 <img src="./images/Grafiken-Sharkie/2.Enemy/1.Puffer fish (3 color options)/1.Swim/1.swim1.png"
                     alt="Puffer fish">
-                <span>× 3</span>
+                <span>× 6</span>
             </div>
             <div class="info-item">
                 <img src="./images/Grafiken-Sharkie/2.Enemy/2 Jelly fish/Súper dangerous/Green 1.png" alt="Jellyfish">
-                <span>× 2</span>
+                <span>× 6</span>
             </div>
             <div class="info-item">
                 <img src="./images/Grafiken-Sharkie/2.Enemy/3 Final Enemy/2.floating/1.png" alt="Whale boss">
@@ -137,7 +149,7 @@
             <div class="info-item">
                 <img src="./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png"
                     alt="Poison bubble">
-                <span>× 4</span>
+                <span>× 8</span>
             </div>
         </div>
     </dialog>

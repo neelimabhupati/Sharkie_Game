@@ -228,11 +228,6 @@ h1 {
     margin: 8px 0;
 }
 
-.attack-instructions strong {
-    color: #8fffea;
-    font-weight: 400;
-}
-
 #game-info,
 #impressum,
 #credits {
@@ -258,11 +253,35 @@ h1 {
     background: rgba(0, 15, 40, 0.75);
 }
 
-.controls-image {
-    display: block;
-    max-height: 180px;
-    object-fit: contain;
-    margin: 0 auto 12px;
+.controls-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.controls-list li {
+    display: grid;
+    grid-template-columns: clamp(112px, 30vw, 160px) 1fr;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0;
+}
+
+.control-keys {
+    display: flex;
+    gap: 4px;
+}
+
+.control-keys kbd {
+    box-sizing: border-box;
+    min-width: 25px;
+    padding: 2px 6px;
+    border: 1px solid #8fffea;
+    border-radius: 6px;
+    background: #073b66;
+    color: #8fffea;
+    font: bold 15px/1.4 Arial, sans-serif;
+    text-align: center;
 }
 
 .info-items {
@@ -335,17 +354,10 @@ h1 {
     line-height: 1.4;
 }
 
-#game-info .controls-image {
-    width: 100%;
-    max-height: clamp(70px, 22vh, 150px);
-    object-fit: contain;
-    margin-bottom: clamp(6px, 2vw, 12px);
-}
-
 #game-info .attack-instructions {
     width: 100%;
     box-sizing: border-box;
-    margin: 8px auto 12px;
+    margin: clamp(20px, 5vw, 28px) auto 12px;
     padding: clamp(8px, 2.5vw, 16px);
     font-size: clamp(13px, 2.5vw, 18px);
 }
