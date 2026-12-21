@@ -41,10 +41,17 @@ class WorldRenderer {
     drawResultScreen() {
         const world = this.world;
         if (!world.gameWon && !world.gameLost) return false;
-        document.getElementById("replay-button").style.display = "block";
+        this.showReplayButton();
         const image = world.gameWon ? world.winImage : world.loseImage;
         this.drawResultImage(image);
         return true;
+    }
+
+    /** Shows the replay button at the position that fits the result image. */
+    showReplayButton() {
+        const button = document.getElementById("replay-button");
+        button.classList.toggle("is-lost", !this.world.gameWon);
+        button.style.display = "block";
     }
 
     /**

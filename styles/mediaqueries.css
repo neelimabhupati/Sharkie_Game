@@ -76,10 +76,9 @@
     }
 
     #replay-button {
-        top: 40%;
-        left: 50%;
+        top: 76%;
         padding: 6px 10px;
-        font-size: clamp(16px, 5vw, 24px);
+        font-size: clamp(24px, 6vw, 40px);
         animation: replayDanceMobile 1s ease-in-out infinite;
     }
 
