@@ -1,27 +1,30 @@
 /**
- * Represents a throwable poison bubble used to attack the Endboss.
+ * Represents a thrown bubble: normal ones defeat small enemies,
+ * poison ones damage the Endboss.
  *
  * @extends MovableObject
  */
 class ThrowableObject extends MovableObject {
 
+    /** Image used for the normal bubble. */
+    IMAGE_BUBBLE = './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Bubble.png';
+
     /** Image used for the poison bubble. */
-    IMAGES_ROTATION = [
-        './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png'
-    ];
+    IMAGE_POISON = './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png';
 
     /**
-     * Creates a poison bubble at the given position and launches it
+     * Creates a bubble at the given position and launches it
      * in the specified direction.
      *
      * @param {number} x - Horizontal starting position.
      * @param {number} y - Vertical starting position.
      * @param {number} direction - Direction of travel (positive or negative).
+     * @param {boolean} isPoisoned - Whether the bubble is poisoned.
      */
-    constructor(x, y, direction) {
+    constructor(x, y, direction, isPoisoned) {
         super();
-        this.loadImage(this.IMAGES_ROTATION[0]);
-        this.loadImages(this.IMAGES_ROTATION);
+        this.isPoisoned = isPoisoned;
+        this.loadImage(isPoisoned ? this.IMAGE_POISON : this.IMAGE_BUBBLE);
         this.x = x;
         this.y = y;
         this.height = 80;
@@ -31,7 +34,7 @@ class ThrowableObject extends MovableObject {
     }
 
     /**
-     * Moves the poison bubble horizontally in its launch direction.
+     * Moves the bubble horizontally in its launch direction.
      */
     throw() {
         setInterval(() => {

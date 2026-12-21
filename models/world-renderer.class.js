@@ -58,11 +58,13 @@ class WorldRenderer {
         world.ctx.drawImage(image, 0, 0, world.canvas.width, world.canvas.height);
     }
 
-    /** Draws the background, status bars, and game objects. */
+    /** Draws the status bars above the collectibles but below speech bubbles. */
     drawGameScene() {
         this.drawBackground();
+        this.drawCollectibles();
         this.drawStatusBars();
         this.drawGameObjects();
+        this.drawEndbossStatusBar();
     }
 
     /** Draws the background objects using the camera offset. */
@@ -73,14 +75,11 @@ class WorldRenderer {
         world.ctx.translate(-world.camera_x, 0);
     }
 
-    /** Draws the life, coin, and bubble status bars. */
+    /** Draws the life bar and the collection counter. */
     drawStatusBars() {
         const world = this.world;
         this.addToMap(world.lifeStatusBar);
-        this.addToMap(world.coinStatusBar);
-        this.addToMap(world.BubblesStatusBar);
-
-        this.drawEndbossStatusBar();
+        this.addToMap(world.collectionCounter);
     }
 
     /** Draws the Endboss health bar after the boss introduction. */
@@ -90,19 +89,27 @@ class WorldRenderer {
         );
 
         if (endboss?.introFinished && !endboss.defeated) {
-            this.addToMap(this.world.endbossLifeStatusBar);
+            this.addToMap(this.world.endbossStatusBar);
         }
     }
     
-    /** Draws the character, enemies, collectibles, and thrown objects. */
+    /** Draws the coins and poison bottles using the camera offset. */
+    drawCollectibles() {
+        const world = this.world;
+
+        world.ctx.translate(world.camera_x, 0);
+        this.addObjecttoMap(world.level.coins);
+        this.addObjecttoMap(world.level.poisonBottles);
+        world.ctx.translate(-world.camera_x, 0);
+    }
+
+    /** Draws the character, enemies, and thrown objects using the camera offset. */
     drawGameObjects() {
         const world = this.world;
 
         world.ctx.translate(world.camera_x, 0);
         this.addToMap(world.character);
         this.addObjecttoMap(world.level.enemies);
-        this.addObjecttoMap(world.level.coins);
-        this.addObjecttoMap(world.level.bubbles);
         this.addObjecttoMap(world.throwableObjects);
         world.ctx.translate(-world.camera_x, 0);
     }

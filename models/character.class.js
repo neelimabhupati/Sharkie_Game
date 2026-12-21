@@ -22,11 +22,14 @@ class Character extends MovableObject {
     /** Time when the last swim frame was shown. */
     lastSwimFrameAt = 0;
 
-    /** Time when the Endboss attack animation started. */
-    bossAttackStartedAt = 0;
+    /** Time when the bubble attack animation started. */
+    bubbleAttackStartedAt = 0;
 
-    /** Whether the Endboss attack animation is active. */
-    bossAttackActive = false;
+    /** Whether the bubble attack animation is active. */
+    bubbleAttackActive = false;
+
+    /** Images of the current bubble attack. */
+    bubbleAttackImages = [];
 
     /** World instance this character belongs to. */
     world;
@@ -88,7 +91,18 @@ class Character extends MovableObject {
         './images/Grafiken-Sharkie/1.Sharkie/5.Hurt/1.Poisoned/5.png'
     ];
 
-    IMAGES_BOSS_ATTACK = [
+    IMAGES_BUBBLE_ATTACK = [
+        './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/op1 (with bubble formation)/1.png',
+        './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/op1 (with bubble formation)/2.png',
+        './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/op1 (with bubble formation)/3.png',
+        './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/op1 (with bubble formation)/4.png',
+        './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/op1 (with bubble formation)/5.png',
+        './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/op1 (with bubble formation)/6.png',
+        './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/op1 (with bubble formation)/7.png',
+        './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/op1 (with bubble formation)/8.png'
+    ];
+
+    IMAGES_POISON_ATTACK = [
         './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/For Whale/1.png',
         './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/For Whale/2.png',
         './images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/For Whale/3.png',
@@ -115,7 +129,8 @@ class Character extends MovableObject {
         super();
         this.loadImage('./images/Grafiken-Sharkie/1.Sharkie/3.Swim/1.png'); this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_FIN_SLAP);
-        this.loadImages(this.IMAGES_BOSS_ATTACK);
+        this.loadImages(this.IMAGES_BUBBLE_ATTACK);
+        this.loadImages(this.IMAGES_POISON_ATTACK);
         this.loadImages(this.IMAGES_HURT);
         this.loadImages(this.IMAGES_DEAD);
         this.animate();
@@ -208,10 +223,15 @@ class Character extends MovableObject {
             box1.y + box1.height > box2.y;
     }
 
-    /** Starts the character's Endboss attack animation. */
-    playBossAttack() {
-        this.bossAttackStartedAt = Date.now();
-        this.bossAttackActive = true;
+    /**
+    * Starts the character's bubble attack animation.
+    * @param {boolean} isPoisoned - Whether a poison bubble is thrown.
+    */
+    playBubbleAttack(isPoisoned) {
+        this.bubbleAttackImages = isPoisoned
+            ? this.IMAGES_POISON_ATTACK : this.IMAGES_BUBBLE_ATTACK;
+        this.bubbleAttackStartedAt = Date.now();
+        this.bubbleAttackActive = true;
     }
 
     /** Starts the character's movement and animation update loops. */
@@ -222,7 +242,7 @@ class Character extends MovableObject {
 
     /** Updates character movement and the camera position. */
     updateMovement() {
-        if (this.bossAttackActive) return;
+        if (this.bubbleAttackActive) return;
         this.moveLeftOrRight();
         this.moveUpOrDown();
         this.world.camera_x = Math.min(0, -this.x + 100);
@@ -253,7 +273,7 @@ class Character extends MovableObject {
         if (this.isDead()) return this.updateDeadAnimation();
         if (this.isHurt()) return this.playAnimation(this.IMAGES_HURT);
         if (this.finAttackActive) return this.updateFinAttackAnimation();
-        if (this.bossAttackActive) return this.updateBossAttackAnimation();
+        if (this.bubbleAttackActive) return this.updateBubbleAttackAnimation();
         this.playSwimAnimation();
     }
 
@@ -286,13 +306,13 @@ class Character extends MovableObject {
         }
     }
 
-    /** Advances the Endboss attack animation and ends it when complete. */
-    updateBossAttackAnimation() {
-        const frame = Math.floor((Date.now() - this.bossAttackStartedAt) / 100);
-        if (frame >= this.IMAGES_BOSS_ATTACK.length) {
-            this.bossAttackActive = false;
+    /** Advances the bubble attack animation and ends it when complete. */
+    updateBubbleAttackAnimation() {
+        const frame = Math.floor((Date.now() - this.bubbleAttackStartedAt) / 100);
+        if (frame >= this.bubbleAttackImages.length) {
+            this.bubbleAttackActive = false;
         } else {
-            this.image = this.imageCache[this.IMAGES_BOSS_ATTACK[frame]];
+            this.image = this.imageCache[this.bubbleAttackImages[frame]];
         }
     }
 
@@ -304,7 +324,7 @@ class Character extends MovableObject {
         super.draw(ctx);
         const endboss = this.getEndboss();
         if (!this.canShowReply(endboss)) return;
-        if (this.world.dPressedAfterReply) return;
+        if (this.world.poisonThrownAfterReply) return;
 
         const enoughBubbles = this.hasEnoughBubbles();
         this.startBossReply(enoughBubbles);
@@ -330,9 +350,9 @@ class Character extends MovableObject {
         return Date.now() - endboss.messageShownAt >= 2000;
     }
 
-    /** Checks whether the character has collected enough poisoned bubbles. */
+    /** Checks for enough poison bubbles; the result is fixed once the reply was given. */
     hasEnoughBubbles() {
-        return this.world.collectedPoisonBubbles >= 4;
+        return this.world.readyForBoss ?? this.world.collectedPoisonBubbles >= 4;
     }
 
     /**
@@ -342,7 +362,8 @@ class Character extends MovableObject {
     startBossReply(enoughBubbles) {
         if (this.world.replyShownAt !== null) return;
         this.world.replyShownAt = Date.now();
-        this.world.dPressedAfterReply = false;
+        this.world.readyForBoss = enoughBubbles;
+        this.world.poisonThrownAfterReply = false;
         this.playBossReplySound(enoughBubbles);
     }
 
@@ -374,7 +395,7 @@ class Character extends MovableObject {
     * @returns {boolean} Whether the hint should be displayed.
     */
     shouldShowHint(enoughBubbles) {
-        if (!enoughBubbles || this.world.dPressedAfterReply) return false;
+        if (!enoughBubbles || this.world.poisonThrownAfterReply) return false;
         return Date.now() - this.world.replyShownAt >= 3000;
     }
 
@@ -445,7 +466,7 @@ class Character extends MovableObject {
 
     /** Draws the hint explaining how to defeat the Endboss. */
     drawHintText(ctx, x, y) {
-        ctx.fillText("Hint: Press D 4 times", x + 110, y + 29);
+        ctx.fillText("Hint: Press E 4 times", x + 110, y + 29);
         ctx.fillText("to defeat the Endboss!", x + 110, y + 53);
     }
 

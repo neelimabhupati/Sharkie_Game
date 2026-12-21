@@ -7,5 +7,6 @@ class Keyboard {
     UP = false;
     DOWN = false;
     SPACE = false;
-    D = false;
+    Q = false;
+    E = false;
 }

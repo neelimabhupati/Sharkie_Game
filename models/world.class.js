@@ -27,27 +27,18 @@ class World extends WorldInteractions {
     lifeStatusBar = new LifeStatusBar();
 
     /** Status bar displaying the Endboss's remaining health. */
-    endbossLifeStatusBar = new LifeStatusBar();
-
-    /** Status bar displaying collected coins. */
-    coinStatusBar = new CoinStatusBar();
+    endbossStatusBar = new EndbossStatusBar();
 
     /** Number of coins collected by the character. */
     collectedCoins = 0;
 
-    /** Total number of coins in the current level. */
-    totalCoins = this.level.coins.length;
+    /** Number of poison bubbles currently available to throw. */
+    collectedPoisonBubbles = 0;
 
-    /** Number of bubbles currently available to throw. */
-    collectedBubbles = 0;
+    /** Shows the available poison bottles and collected coins. */
+    collectionCounter = new CollectionCounter(this);
 
-    /** Total number of collectible bubbles in the current level. */
-    totalBubbles = this.level.bubbles.length;
-
-    /** Status bar displaying collected bubbles. */
-    BubblesStatusBar = new BubblesStatusBar();
-
-    /** Poison bubbles currently thrown by the character. */
+    /** Bubbles currently thrown by the character. */
     throwableObjects = [];
 
     /** Tracks whether the throw key was already handled. */
@@ -64,9 +55,6 @@ class World extends WorldInteractions {
 
     /** Image displayed when the player loses. */
     loseImage = new Image();
-
-    /** Number of poison bubbles collected for the Endboss encounter. */
-    collectedPoisonBubbles = 0;
 
     /** Tracks whether the fin-attack key was already handled. */
     finKeyWasPressed = false;
@@ -95,8 +83,11 @@ class World extends WorldInteractions {
     /** Timestamp associated with the Endboss reply. */
     replyShownAt = null;
 
-    /** Whether the D key was pressed after the Endboss reply. */
-    dPressedAfterReply = false;
+    /** Whether the character had enough poison bubbles at the Endboss reply. */
+    readyForBoss = null;
+
+    /** Whether the E key was pressed after the Endboss reply. */
+    poisonThrownAfterReply = false;
 
     /**
      * Initializes the game world with a canvas and keyboard input,
@@ -117,8 +108,6 @@ class World extends WorldInteractions {
         this.hurtSound.volume = 0.3;
         this.deadSound.volume = 1;
         this.enemyHitSound.volume = 0.3;
-        this.endbossLifeStatusBar.x = 470;
-        this.endbossLifeStatusBar.y = 30;
         this.setWorld();
         this.renderer = new WorldRenderer(this);
         this.renderer.draw();
@@ -200,24 +189,30 @@ class World extends WorldInteractions {
         this.character.startFinAttack();
     }
 
-    /** Checks for a new D-key press and attempts to throw a bubble. */
+    /** Checks for a new Q- or E-key press and attempts to throw a bubble. */
     checkThrowObject() {
-        if (!this.keyboard.D) {
+        const { Q, E } = this.keyboard;
+        if (!Q && !E) {
             this.throwKeyWasPressed = false;
             return;
         }
         if (this.throwKeyWasPressed) return;
         this.throwKeyWasPressed = true;
-        this.throwBubbleIfAvailable();
+        this.throwBubbleIfAvailable(E);
     }
 
-    /** Throws a bubble if the character has one available. */
-    throwBubbleIfAvailable() {
-        if (this.collectedBubbles <= 0) return;
-        this.character.playBossAttack();
-        const position = this.getBubblePosition();
-        this.addThrowableBubble(position);
-        this.useCollectedBubble();
+    /**
+     * Throws a bubble unless one is being thrown already. Normal bubbles are
+     * unlimited, poison bubbles need a collected bottle.
+     *
+     * @param {boolean} isPoisoned - Whether to throw a poison bubble.
+     */
+    throwBubbleIfAvailable(isPoisoned) {
+        if (this.character.bubbleAttackActive) return;
+        if (isPoisoned && this.collectedPoisonBubbles <= 0) return;
+        if (isPoisoned) this.collectedPoisonBubbles--;
+        this.character.playBubbleAttack(isPoisoned);
+        this.addThrowableBubble(this.getBubblePosition(), isPoisoned);
     }
 
     /**
@@ -237,21 +232,14 @@ class World extends WorldInteractions {
      * Creates and adds a throwable bubble after a short delay.
      *
      * @param {{x: number, y: number, direction: number}} position - Bubble launch details.
+     * @param {boolean} isPoisoned - Whether the bubble is poisoned.
      */
-    addThrowableBubble(position) {
+    addThrowableBubble(position, isPoisoned) {
         setTimeout(() => {
             const bubble = new ThrowableObject(
-                position.x, position.y, position.direction
+                position.x, position.y, position.direction, isPoisoned
             );
             this.throwableObjects.push(bubble);
         }, 700);
-    }
-
-    /** Decreases the available bubble count and updates its status bar. */
-    useCollectedBubble() {
-        this.collectedBubbles--;
-        const percentage =
-            (this.collectedBubbles / this.totalBubbles) * 100;
-        this.BubblesStatusBar.setPercentage(percentage);
     }
 }

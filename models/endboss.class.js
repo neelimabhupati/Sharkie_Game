@@ -199,7 +199,7 @@ class Endboss extends MovableObject {
      */
     chaseSharkieIfNeeded() {
         if (!this.world || this.world.replyShownAt === null) return false;
-        if (this.world.collectedPoisonBubbles >= 4) return false;
+        if (this.world.character.hasEnoughBubbles()) return false;
         this.chaseSharkie();
         return true;
     }
@@ -278,7 +278,7 @@ class Endboss extends MovableObject {
 
         this.hits++;
         this.hurtUntil = Date.now() + 800;
-        this.world.endbossLifeStatusBar.setPercentage(
+        this.world.endbossStatusBar.setPercentage(
             100 - (this.hits / this.maxHits) * 100
         );
 

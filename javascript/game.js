@@ -258,7 +258,7 @@ function handleFullscreenChange() {
  */
 function handleKeyDown(event) {
     setKeyboardKey(event.keyCode, true);
-    if (event.keyCode === 68) markReplyAsAnswered();
+    if (event.keyCode === 69) markReplyAsAnswered();
 }
 
 /**
@@ -280,13 +280,14 @@ function setKeyboardKey(keyCode, isPressed) {
     if (keyCode === 38) keyboard.UP = isPressed;
     if (keyCode === 40) keyboard.DOWN = isPressed;
     if (keyCode === 32) keyboard.SPACE = isPressed;
-    if (keyCode === 68) keyboard.D = isPressed;
+    if (keyCode === 81) keyboard.Q = isPressed;
+    if (keyCode === 69) keyboard.E = isPressed;
 }
 
-/** Marks the Endboss reply as answered when the D key is pressed. */
+/** Marks the Endboss reply as answered when the E key is pressed. */
 function markReplyAsAnswered() {
     if (world && world.replyShownAt !== null) {
-        world.dPressedAfterReply = true;
+        world.poisonThrownAfterReply = true;
     }
 }
 
@@ -334,7 +335,7 @@ function pressTouchKey(event, button, key) {
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
     keyboard[key] = true;
-    if (key === "D") markReplyAsAnswered();
+    if (key === "E") markReplyAsAnswered();
 }
 
 /**
@@ -354,4 +355,5 @@ setupTouchControl("touch-left", "LEFT");
 setupTouchControl("touch-down", "DOWN");
 setupTouchControl("touch-right", "RIGHT");
 setupTouchControl("touch-tail-attack", "SPACE");
-setupTouchControl("touch-poison-bubble", "D");
+setupTouchControl("touch-bubble", "Q");
+setupTouchControl("touch-poison-bubble", "E");

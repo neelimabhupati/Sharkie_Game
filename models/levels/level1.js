@@ -51,20 +51,14 @@ function initLevel() {
         ],
 
         [
-            new Bubble(300 + Math.random() * 100, 340),
-            new Bubble(650 + Math.random() * 100, 340),
-            new Bubble(1000 + Math.random() * 100, 340),
-            new Bubble(1350 + Math.random() * 100, 340),
-            new Bubble(1700 + Math.random() * 100, 340)
-        ].concat([
-            new Bubble(350, 50, "./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png"),
-            new Bubble(610, 130, "./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png"),
-            new Bubble(870, 50, "./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png"),
-            new Bubble(1130, 130, "./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png"),
-            new Bubble(1390, 50, "./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png"),
-            new Bubble(1650, 130, "./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png"),
-            new Bubble(1910, 50, "./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png"),
-            new Bubble(2170, 130, "./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png")
-        ]));
+            new PoisonBottle(350, 50),
+            new PoisonBottle(610, 130),
+            new PoisonBottle(870, 50),
+            new PoisonBottle(1130, 130),
+            new PoisonBottle(1390, 50),
+            new PoisonBottle(1650, 130),
+            new PoisonBottle(1910, 50),
+            new PoisonBottle(2170, 130)
+        ]);
         
 }

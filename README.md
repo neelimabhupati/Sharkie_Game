@@ -1,13 +1,13 @@
 # Sharkie
 
-A browser-based underwater adventure game built with HTML, CSS, and vanilla JavaScript. Play as Sharkie, collect coins and bubbles, avoid sea enemies, and defeat the Endboss.
+A browser-based underwater adventure game built with HTML, CSS, and vanilla JavaScript. Play as Sharkie, collect coins and poison bottles, avoid sea enemies, and defeat the Endboss.
 
 ## Features
 
 - Canvas-based gameplay with animated characters and enemies
-- Collectible coins and bubbles
-- Tail-slap and poison-bubble attacks
-- Health and collectible status bars
+- Collectible coins and poison bottles
+- Tail-slap, bubble, and poison-bubble attacks
+- Health bar and collectible counters
 - Sound effects and background music, with a mute control
 - Touch controls for mobile devices
 - Fullscreen, replay, and home-screen controls
@@ -21,9 +21,10 @@ Move Sharkie through the underwater level, collect items, avoid enemies, and def
 | --- | --- | --- |
 | Move | Arrow keys | Direction buttons |
 | Tail-slap | `Space` | Tail slap |
-| Throw a poison bubble | `D` | Poison bubble |
+| Bubble attack (Pufferfish and Jellyfish) | `Q` | Bubble |
+| Poison attack (Endboss) | `E` | Poison bubble |
 
-Collect poison bubbles and hit the Endboss four times to defeat it.
+Each poison bottle gives one poison bubble. Collect at least four and hit the Endboss four times to defeat it.
 
 ## Getting Started
 

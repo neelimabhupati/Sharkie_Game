@@ -17,10 +17,10 @@
     <script src="models/puffer-fish.class.js"></script>
     <script src="models/background-object.class.js"></script>
     <script src="models/life-status-bar.class.js"></script>
-    <script src="models/coin-status-bar.class.js"></script>
+    <script src="models/endboss-status-bar.class.js"></script>
+    <script src="models/collection-counter.class.js"></script>
     <script src="models/coin.class.js"></script>
-    <script src="models/bubble-status-bar.class.js"></script>
-    <script src="models/bubble.class.js"></script>
+    <script src="models/poison-bottle.class.js"></script>
     <script src="models/world-renderer.class.js"></script>
     <script src="models/world-interactions.class.js"></script>
     <script src="models/world.class.js"></script>
@@ -94,7 +94,8 @@
 
             <div class="touch-actions">
                 <button id="touch-tail-attack" data-key="SPACE">Tail slap</button>
-                <button id="touch-poison-bubble" data-key="D">Poison bubble</button>
+                <button id="touch-bubble" data-key="Q">Bubble</button>
+                <button id="touch-poison-bubble" data-key="E">Poison bubble</button>
             </div>
         </div>
     </div>
@@ -113,11 +114,15 @@
                     <span>Tail-slap enemies</span>
                 </li>
                 <li>
-                    <span class="control-keys"><kbd>D</kbd></span>
-                    <span>Throw a poison bubble at the Endboss</span>
+                    <span class="control-keys"><kbd>Q</kbd></span>
+                    <span>Bubble attack: defeats Pufferfish and Jellyfish</span>
+                </li>
+                <li>
+                    <span class="control-keys"><kbd>E</kbd></span>
+                    <span>Poison attack: only hurts the Endboss, uses one poison bottle</span>
                 </li>
             </ul>
-            <p>Hit the Endboss 4 times to defeat it.</p>
+            <p>Collect at least 4 poison bottles to defeat the Endboss.</p>
         </div>
 
         <div class="info-items">
@@ -139,12 +144,7 @@
                 <span>× 10</span>
             </div>
             <div class="info-item">
-                <img src="./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Bubble.png" alt="Normal bubble">
-                <span>× 5</span>
-            </div>
-            <div class="info-item">
-                <img src="./images/Grafiken-Sharkie/1.Sharkie/4.Attack/Bubble trap/Poisoned Bubble (for whale).png"
-                    alt="Poison bubble">
+                <img src="./images/Grafiken-Sharkie/4. Marcadores/Posión/Animada/1.png" alt="Poison bottle">
                 <span>× 8</span>
             </div>
         </div>

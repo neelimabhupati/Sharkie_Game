@@ -1,6 +1,6 @@
 /**
  * Handles collisions between the character and objects in the game world,
- * including enemies, the Endboss, coins, and collectible bubbles.
+ * including enemies, the Endboss, coins, and poison bottles.
  */
 class WorldInteractions {
     /**
@@ -8,9 +8,9 @@ class WorldInteractions {
      */
     checkCollisions() {
         this.checkEnemyCollisions();
-        this.checkEndbossCollisions();
+        this.checkThrownBubbles();
         this.checkCoinCollisions();
-        this.checkBubbleCollisions();
+        this.checkBottleCollisions();
     }
 
     /**
@@ -53,9 +53,7 @@ class WorldInteractions {
         if (this.character.finAttackHits.has(enemy)) return false;
         if (!this.character.isFinSlapColliding(enemy)) return false;
         this.character.finAttackHits.add(enemy);
-        this.playEnemyHitSound();
-        enemy.die();
-        this.removeEnemyAfterDelay(enemy);
+        this.defeatEnemy(enemy);
         return true;
     }
 
@@ -114,34 +112,73 @@ class WorldInteractions {
         });
     }
 
-    /**
-     * Checks whether a thrown poison bubble hits the Endboss.
-     */
-    checkEndbossCollisions() {
-        const boss = this.level.enemies.find(
-            enemy => enemy instanceof Endboss
+    /** Checks every thrown bubble for hits and removes used or off-screen bubbles. */
+    checkThrownBubbles() {
+        this.throwableObjects = this.throwableObjects.filter(bubble =>
+            this.isOnScreen(bubble) && !this.handleBubbleHit(bubble)
         );
-        if (!boss || boss.defeated) return;
-        for (let i = this.throwableObjects.length - 1; i >= 0; i--) {
-            if (this.hitEndbossWithBubble(boss, i)) break;
-        }
     }
 
     /**
-     * Checks whether a thrown bubble hits the Endboss and handles the hit.
+     * Checks whether an object is inside the visible part of the level.
      *
-     * @param {Endboss} boss - The Endboss being checked.
-     * @param {number} index - Index of the throwable object to check.
-     * @returns {boolean} True if this hit defeats the Endboss.
+     * @param {MovableObject} object - The object to check.
+     * @returns {boolean} True if the object is visible.
      */
-    hitEndbossWithBubble(boss, index) {
-        const bubble = this.throwableObjects[index];
-        if (!bubble.isColliding(boss)) return false;
-        this.throwableObjects.splice(index, 1);
-        if (!boss.hitByBubbles()) return false;
+    isOnScreen(object) {
+        const screenX = object.x + this.camera_x;
+        return screenX < this.canvas.width && screenX + object.width > 0;
+    }
 
-        setTimeout(() => this.finishEndboss(boss), 1500);
+    /**
+     * Applies the effect of a thrown bubble to the first enemy it can hit.
+     * Poison bubbles pass through normal enemies.
+     *
+     * @param {ThrowableObject} bubble - The thrown bubble.
+     * @returns {boolean} True if the bubble hit something and must be removed.
+     */
+    handleBubbleHit(bubble) {
+        const enemy = this.level.enemies.find(enemy =>
+            this.canBubbleHit(bubble, enemy) && bubble.isColliding(enemy)
+        );
+        if (!enemy) return false;
+        if (enemy instanceof Endboss) this.hitEndboss(enemy, bubble);
+        else this.defeatEnemy(enemy);
         return true;
+    }
+
+    /**
+     * Checks whether a bubble reacts to an enemy at all.
+     *
+     * @param {ThrowableObject} bubble - The thrown bubble.
+     * @param {MovableObject} enemy - The enemy to check.
+     * @returns {boolean} True if the bubble can hit the enemy.
+     */
+    canBubbleHit(bubble, enemy) {
+        if (enemy instanceof Endboss) return !enemy.defeated;
+        return !bubble.isPoisoned && !enemy.dead;
+    }
+
+    /**
+     * Damages the Endboss with a poison bubble; normal bubbles have no effect.
+     *
+     * @param {Endboss} boss - The Endboss that was hit.
+     * @param {ThrowableObject} bubble - The thrown bubble.
+     */
+    hitEndboss(boss, bubble) {
+        if (!bubble.isPoisoned || !boss.hitByBubbles()) return;
+        setTimeout(() => this.finishEndboss(boss), 1500);
+    }
+
+    /**
+     * Defeats a normal enemy and removes it after a short delay.
+     *
+     * @param {MovableObject} enemy - The defeated enemy.
+     */
+    defeatEnemy(enemy) {
+        this.playEnemyHitSound();
+        enemy.die();
+        this.removeEnemyAfterDelay(enemy);
     }
 
     /**
@@ -174,7 +211,7 @@ class WorldInteractions {
 
     /**
      * Removes a collected coin, updates the collection count,
-     * plays its sound, and refreshes the coin status bar.
+     * and plays its sound.
      *
      * @param {Coin} coin - The collected coin.
      * @param {number} index - The coin's index in the level.
@@ -183,7 +220,6 @@ class WorldInteractions {
         this.level.coins.splice(index, 1);
         this.collectedCoins++;
         this.playCoinSound();
-        this.updateCoinStatus();
     }
 
     /**
@@ -197,38 +233,17 @@ class WorldInteractions {
     }
 
     /**
-     * Updates the coin status bar based on the number of coins collected.
+     * Checks whether the character collects any poison bottles.
      */
-    updateCoinStatus() {
-        const percentage = (this.collectedCoins / this.totalCoins) * 100;
-        this.coinStatusBar.setPercentage(percentage);
-    }
-
-    /**
-     * Checks whether the character collects any bubbles.
-     */
-    checkBubbleCollisions() {
-        for (let i = this.level.bubbles.length - 1; i >= 0; i--) {
-            const bubble = this.level.bubbles[i];
-            if (!this.character.isColliding(bubble)) continue;
-            if (this.collectedBubbles >= this.totalBubbles) continue;
-            this.collectBubble(bubble, i);
-        }
-    }
-
-    /**
-     * Removes a collected bubble, updates collection counts,
-     * plays its sound, and refreshes the bubble status bar.
-     *
-     * @param {Bubble} bubble - The collected bubble.
-     * @param {number} index - The bubble's index in the level.
-     */
-    collectBubble(bubble, index) {
-        this.level.bubbles.splice(index, 1);
-        this.collectedBubbles++;
+    checkBottleCollisions() {
+        const remaining = this.level.poisonBottles.filter(
+            bottle => !this.character.isColliding(bottle)
+        );
+        const collected = this.level.poisonBottles.length - remaining.length;
+        if (collected === 0) return;
+        this.level.poisonBottles = remaining;
+        this.collectedPoisonBubbles += collected;
         this.playBubbleSound();
-        this.countPoisonBubble(bubble);
-        this.updateBubbleStatus();
     }
 
     /**
@@ -239,23 +254,5 @@ class WorldInteractions {
         this.bubbleSound.play().catch(error => {
             console.error("Could not play bubble sound:", error);
         });
-    }
-
-    /**
-     * Increases the poison bubble count if the collected bubble is poisoned.
-     *
-     * @param {Bubble} bubble - The collected bubble.
-     */
-    countPoisonBubble(bubble) {
-        if (!bubble.isPoisoned) return;
-        this.collectedPoisonBubbles++;
-            }
-
-    /**
-     * Updates the bubble status bar based on the number of bubbles collected.
-     */
-    updateBubbleStatus() {
-        const percentage = (this.collectedBubbles / this.totalBubbles) * 100;
-        this.BubblesStatusBar.setPercentage(percentage);
     }
 }
