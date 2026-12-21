@@ -62,8 +62,11 @@ class World extends WorldInteractions {
     /** Sound played when a coin is collected. */
     coinSound = new Audio("./assets/audio/coin.mp3");
 
-    /** Sound played when a bubble is collected. */
+    /** Sound played when a poison bottle is collected. */
     bubbleSound = new Audio("./assets/audio/bubble.mp3");
+
+    /** Quiet sound played when a bubble is thrown. */
+    throwSound = new Audio("./assets/audio/bubble.mp3");
 
     /** Sound played when the character is hurt. */
     hurtSound = new Audio("./assets/audio/hurt.mp3");
@@ -105,7 +108,8 @@ class World extends WorldInteractions {
         this.loseImage.src = './images/Grafiken-Sharkie/6.Botones/Tittles/Game Over/you lost the game.png';
         this.coinSound.volume = 0.2;
         this.bubbleSound.volume = 0.2;
-        this.hurtSound.volume = 0.3;
+        this.throwSound.volume = 0.12;
+        this.hurtSound.volume = 0.6;
         this.deadSound.volume = 1;
         this.enemyHitSound.volume = 0.3;
         this.setWorld();
@@ -240,6 +244,15 @@ class World extends WorldInteractions {
                 position.x, position.y, position.direction, isPoisoned
             );
             this.throwableObjects.push(bubble);
+            this.playThrowSound();
         }, 700);
+    }
+
+    /** Plays the throw sound from the beginning. */
+    playThrowSound() {
+        this.throwSound.currentTime = 0;
+        this.throwSound.play().catch(error => {
+            console.error("Could not play throw sound:", error);
+        });
     }
 }

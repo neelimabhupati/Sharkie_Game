@@ -99,7 +99,7 @@ function setAudioTracksMuted() {
 
     if (world) {
         tracks.push(world.coinSound, world.bubbleSound, world.enemyHitSound);
-        tracks.push(world.hurtSound, world.deadSound);
+        tracks.push(world.hurtSound, world.deadSound, world.throwSound);
     }
 
     tracks.forEach(track => {
@@ -135,6 +135,7 @@ function applyMuteToWorldSounds() {
     [
         world.coinSound,
         world.bubbleSound,
+        world.throwSound,
         world.hurtSound,
         world.deadSound,
         world.enemyHitSound
