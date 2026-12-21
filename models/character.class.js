@@ -14,7 +14,13 @@ class Character extends MovableObject {
     y = 80;
 
     /** Character's movement speed. */
-    speed = 3;
+    speed = 5;
+
+    /** Milliseconds each swim frame stays visible; higher means a slower tail. */
+    swimFrameDuration = 150;
+
+    /** Time when the last swim frame was shown. */
+    lastSwimFrameAt = 0;
 
     /** Time when the Endboss attack animation started. */
     bossAttackStartedAt = 0;
@@ -285,6 +291,13 @@ class Character extends MovableObject {
         if (this.isHurt()) return this.playAnimation(this.IMAGES_HURT);
         if (this.finAttackActive) return this.updateFinAttackAnimation();
         if (this.bossAttackActive) return this.updateBossAttackAnimation();
+        this.playSwimAnimation();
+    }
+
+    /** Shows the next swim frame once the current one was visible long enough. */
+    playSwimAnimation() {
+        if (Date.now() - this.lastSwimFrameAt < this.swimFrameDuration) return;
+        this.lastSwimFrameAt = Date.now();
         this.playAnimation(this.IMAGES_WALKING);
     }
 
