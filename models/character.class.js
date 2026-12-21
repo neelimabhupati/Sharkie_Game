@@ -58,22 +58,7 @@ class Character extends MovableObject {
     /** Enemies already hit during the current fin attack. */
     finAttackHits = new Set();
 
-    /** Vertical position where the current bounce began. */
-    bounceStartY = 0;
-
-    /** Whether the character is currently bouncing. */
-    isBouncing = false;
-
     IMAGES_WALKING = [
-        './images/Grafiken-Sharkie/1.Sharkie/3.Swim/1.png',
-        './images/Grafiken-Sharkie/1.Sharkie/3.Swim/2.png',
-        './images/Grafiken-Sharkie/1.Sharkie/3.Swim/3.png',
-        './images/Grafiken-Sharkie/1.Sharkie/3.Swim/4.png',
-        './images/Grafiken-Sharkie/1.Sharkie/3.Swim/5.png',
-        './images/Grafiken-Sharkie/1.Sharkie/3.Swim/6.png'
-    ];
-
-    IMAGES_JUMPING = [
         './images/Grafiken-Sharkie/1.Sharkie/3.Swim/1.png',
         './images/Grafiken-Sharkie/1.Sharkie/3.Swim/2.png',
         './images/Grafiken-Sharkie/1.Sharkie/3.Swim/3.png',
@@ -130,7 +115,6 @@ class Character extends MovableObject {
         super();
         this.loadImage('./images/Grafiken-Sharkie/1.Sharkie/3.Swim/1.png'); this.loadImages(this.IMAGES_WALKING);
         this.loadImages(this.IMAGES_FIN_SLAP);
-        this.loadImages(this.IMAGES_JUMPING);
         this.loadImages(this.IMAGES_BOSS_ATTACK);
         this.loadImages(this.IMAGES_HURT);
         this.loadImages(this.IMAGES_DEAD);
@@ -230,23 +214,6 @@ class Character extends MovableObject {
         this.bossAttackActive = true;
     }
 
-    /** Starts a bounce after the character stomps an enemy. */
-    jump() {
-        this.bounceStartY = this.y;
-        this.speedY = 12;
-        this.isBouncing = true;
-    }
-
-    /** Updates the character's position during a bounce. */
-    moveBounce() {
-        this.y -= this.speedY;
-        this.speedY -= 0.6;
-        if (this.y < this.bounceStartY) return;
-        this.y = this.bounceStartY;
-        this.speedY = 0;
-        this.isBouncing = false;
-    }
-
     /** Starts the character's movement and animation update loops. */
     animate() {
         setInterval(() => this.updateMovement(), 1000 / 60);
@@ -275,10 +242,6 @@ class Character extends MovableObject {
 
     /** Moves the character up or down according to keyboard input. */
     moveUpOrDown() {
-        if (this.isBouncing) {
-            this.moveBounce();
-            return;
-        }
         if (this.world.keyboard.UP && this.y > 0) this.y -= this.speed;
         if (this.world.keyboard.DOWN && this.y < 480 - this.height) {
             this.y += this.speed;

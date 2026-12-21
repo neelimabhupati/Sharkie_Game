@@ -31,25 +31,7 @@ class WorldInteractions {
         if (enemy.dead) return;
         if (this.checkFinAttackCollision(enemy)) return;
         if (!this.character.isColliding(enemy)) return;
-        this.handleEnemyHit(enemy);
-    }
-
-    /**
-     * Applies the appropriate result when the character hits an enemy:
-     * damage to the character or a stomp that defeats the enemy.
-     *
-     * @param {MovableObject} enemy - The enemy hit by the character.
-     */
-    handleEnemyHit(enemy) {
-        if (!this.isEnemyStomp(enemy)) {
-            this.damageCharacter();
-            return;
-        }
-
-        this.playEnemyHitSound();
-        this.character.jump();
-        enemy.die();
-        this.removeEnemyAfterDelay(enemy);
+        this.damageCharacter();
     }
 
     /** Plays the sound when an enemy is defeated. */
@@ -75,20 +57,6 @@ class WorldInteractions {
         enemy.die();
         this.removeEnemyAfterDelay(enemy);
         return true;
-    }
-
-    /**
-     * Checks whether the character is stomping a supported enemy while
-     * the down key is pressed.
-     *
-     * @param {MovableObject} enemy - The enemy to check.
-     * @returns {boolean} True if the collision counts as a stomp.
-     */
-    isEnemyStomp(enemy) {
-        const canStomp =
-            enemy instanceof PufferFish || enemy instanceof Jellyfish;
-
-        return canStomp && this.keyboard.DOWN;
     }
 
     /**
