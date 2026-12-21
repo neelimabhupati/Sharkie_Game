@@ -2,7 +2,8 @@ let canvas;
 let world;
 let keyboard = new Keyboard();
 
-let audioMuted = false;
+const MUTE_STORAGE_KEY = "sharkieAudioMuted";
+let audioMuted = localStorage.getItem(MUTE_STORAGE_KEY) === "true";
 
 const homeBgm = new Audio(
     "./assets/audio/Home screen_bgm.mp3"
@@ -79,9 +80,15 @@ function playGameMusic() {
     });
 }
 
-/** Toggles mute state for the game's audio tracks. */
+/** Toggles the mute state and saves it for the next page load. */
 function toggleMute() {
     audioMuted = !audioMuted;
+    localStorage.setItem(MUTE_STORAGE_KEY, String(audioMuted));
+    applyMuteState();
+}
+
+/** Applies the current mute state to all audio tracks and volume buttons. */
+function applyMuteState() {
     setAudioTracksMuted();
     updateVolumeButtons();
 }
@@ -340,6 +347,7 @@ function releaseTouchKey(event, key) {
     keyboard[key] = false;
 }
 
+applyMuteState();
 addGameEventListeners();
 setupTouchControl("touch-up", "UP");
 setupTouchControl("touch-left", "LEFT");
