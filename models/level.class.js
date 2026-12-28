@@ -7,7 +7,7 @@ class Level {
     coins;
     poisonBottles;
     /** The horizontal position where the level ends. */
-    level_end_x = 2200;
+    level_end_x = 5076;
 
     /**
      * Creates a level with its enemies, backgrounds, coins, and poison bottles.

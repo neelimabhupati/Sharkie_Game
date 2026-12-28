@@ -13,7 +13,7 @@ class Coin extends DrawbleObject {
         this.loadImage('./images/Grafiken-Sharkie/4. Marcadores/1. Coins/1.png');
         this.x = x;
         this.y = y;
-        this.width = 50;
-        this.height = 50;
+        this.width = 34;
+        this.height = 34;
     }
 }

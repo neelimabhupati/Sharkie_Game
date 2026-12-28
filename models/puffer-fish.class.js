@@ -16,14 +16,15 @@ class PufferFish extends MovableObject {
     /** Whether the puffer fish has been defeated. */
     dead = false;
 
-    /** Sprite images used for the swimming animation. */
-    IMAGES_WALKING = [
-        './images/Grafiken-Sharkie/2.Enemy/1.Puffer fish (3 color options)/1.Swim/1.swim1.png',
-        './images/Grafiken-Sharkie/2.Enemy/1.Puffer fish (3 color options)/1.Swim/1.swim2.png',
-        './images/Grafiken-Sharkie/2.Enemy/1.Puffer fish (3 color options)/1.Swim/1.swim3.png',
-        './images/Grafiken-Sharkie/2.Enemy/1.Puffer fish (3 color options)/1.Swim/1.swim4.png',
-        './images/Grafiken-Sharkie/2.Enemy/1.Puffer fish (3 color options)/1.Swim/1.swim5.png'
-    ];
+    /** Folder that contains the images of all three colors. */
+    IMAGE_FOLDER = './images/Grafiken-Sharkie/2.Enemy/1.Puffer fish (3 color options)';
+
+    /** Death image of each color. */
+    DEAD_IMAGES = {
+        1: '1.Dead 1 (can animate by going up).png',
+        2: '2.png',
+        3: '3.png'
+    };
 
     /**
      * Creates a puffer fish at the given horizontal position.
@@ -31,15 +32,29 @@ class PufferFish extends MovableObject {
      *
      * @param {number} [x] - Horizontal starting position.
      * @param {number} [y] - Vertical starting position.
+     * @param {number} [color] - Color of the fish: 1, 2, or 3.
      */
-    constructor(x = 200 + Math.random() * 500 , y = 360) {
+    constructor(x = 200 + Math.random() * 500, y = 360, color = 1) {
         super();
+        this.color = color;
+        this.IMAGES_WALKING = this.getSwimImages();
         this.loadImage(this.IMAGES_WALKING[0]);
         this.loadImages(this.IMAGES_WALKING);
         this.x = x;
         this.y = y;
-        this.speed = 0.15 + Math.random() * 0.25;
+        this.speed = 0.4 + Math.random() * 0.5;
         this.animate();
+    }
+
+    /**
+     * Builds the paths of the swimming images in the fish's color.
+     *
+     * @returns {string[]} The image paths.
+     */
+    getSwimImages() {
+        return [1, 2, 3, 4, 5].map(frame =>
+            `${this.IMAGE_FOLDER}/1.Swim/${this.color}.swim${frame}.png`
+        );
     }
 
     /**
@@ -64,6 +79,6 @@ class PufferFish extends MovableObject {
     die() {
         this.dead = true;
         this.speed = 0;
-        this.loadImage('./images/Grafiken-Sharkie/2.Enemy/1.Puffer fish (3 color options)/4.DIE/1.Dead 1 (can animate by going up).png');
+        this.loadImage(`${this.IMAGE_FOLDER}/4.DIE/${this.DEAD_IMAGES[this.color]}`);
     }
 }

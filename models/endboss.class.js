@@ -29,7 +29,7 @@ class Endboss extends MovableObject {
     collisionHeight = 225;
 
     /** Horizontal position the boss returns to after an attack. */
-    homeX = 2400;
+    homeX = 5276;
 
     /** Pixels the boss moves per frame while attacking. */
     attackSpeed = 6;
@@ -206,7 +206,7 @@ class Endboss extends MovableObject {
      */
     waitForSharkie() {
         if (this.phase !== "waiting") return false;
-        if (this.world.character.x < 1800) return true;
+        if (this.world.character.x < this.homeX - 600) return true;
 
         this.phase = "introduce";
         this.introFrame = 0;

@@ -14,28 +14,43 @@ class Jellyfish extends MovableObject {
     /** Whether the jellyfish is dead and should stop moving. */
     dead = false;
 
-    /** Animation frames for the jellyfish swimming motion. */
-    IMAGES_SWIMMING = [
-        './images/Grafiken-Sharkie/2.Enemy/2 Jelly fish/Súper dangerous/Green 1.png',
-        './images/Grafiken-Sharkie/2.Enemy/2 Jelly fish/Súper dangerous/Green 2.png',
-        './images/Grafiken-Sharkie/2.Enemy/2 Jelly fish/Súper dangerous/Green 3.png',
-        './images/Grafiken-Sharkie/2.Enemy/2 Jelly fish/Súper dangerous/Green 4.png'
-    ];
+    /** Folder that contains the images of each color. */
+    COLOR_FOLDERS = {
+        Lila: 'Regular damage',
+        Yellow: 'Regular damage',
+        Green: 'Súper dangerous',
+        Pink: 'Súper dangerous'
+    };
 
     /**
      * Creates a jellyfish at the specified position.
      *
      * @param {number} x - Horizontal starting position.
      * @param {number} y - Vertical starting position.
+     * @param {string} [color] - Color: "Lila", "Yellow", "Green", or "Pink".
      */
-    constructor(x, y) {
+    constructor(x, y, color = "Green") {
         super();
+        this.color = color;
+        this.IMAGES_SWIMMING = this.getSwimImages();
         this.loadImage(this.IMAGES_SWIMMING[0]);
         this.loadImages(this.IMAGES_SWIMMING);
         this.x = x;
         this.y = y;
-        this.speed = 2;
+        this.speed = 4;
         this.animate();
+    }
+
+    /**
+     * Builds the paths of the swimming images in the jellyfish's color.
+     *
+     * @returns {string[]} The image paths.
+     */
+    getSwimImages() {
+        const folder = this.COLOR_FOLDERS[this.color];
+        return [1, 2, 3, 4].map(frame =>
+            `./images/Grafiken-Sharkie/2.Enemy/2 Jelly fish/${folder}/${this.color} ${frame}.png`
+        );
     }
 
     /**
