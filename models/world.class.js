@@ -172,9 +172,7 @@ class World extends WorldInteractions {
         stopAllBgm();
         this.stopHurtSound();
         this.deadSound.currentTime = 0;
-        this.deadSound.play().catch(error => {
-            console.error("Could not play dead sound:", error);
-        });
+        playSound(this.deadSound);
     }
 
     /** Starts a fin attack once per press of the Space key. */
@@ -248,8 +246,6 @@ class World extends WorldInteractions {
     /** Plays the throw sound from the beginning. */
     playThrowSound() {
         this.throwSound.currentTime = 0;
-        this.throwSound.play().catch(error => {
-            console.error("Could not play throw sound:", error);
-        });
+        playSound(this.throwSound);
     }
 }

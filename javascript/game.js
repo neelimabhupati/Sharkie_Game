@@ -36,6 +36,18 @@ const winningBgm = new Audio(
 winningBgm.loop = true;
 winningBgm.volume = 0.3;
 
+/**
+ * Plays a sound. Interrupted or blocked playback is normal browser behavior,
+ * for example to save power in a background tab, so only real errors are logged.
+ * @param {HTMLAudioElement} sound - Sound to play.
+ */
+function playSound(sound) {
+    sound.play().catch(error => {
+        if (error.name === "AbortError" || error.name === "NotAllowedError") return;
+        console.error("Could not play sound:", sound.src, error);
+    });
+}
+
 /** Initializes the canvas and creates the game world. */
 function init() {
     canvas = document.getElementById("canvas");
@@ -75,9 +87,7 @@ function createGame() {
 /** Starts the game background music. */
 function playGameMusic() {
     gameBgm.currentTime = 0;
-    gameBgm.play().catch(error => {
-        console.error("Could not play game music:", error);
-    });
+    playSound(gameBgm);
 }
 
 /** Toggles the mute state and saves it for the next page load. */
@@ -157,17 +167,13 @@ function stopAllBgm() {
 /** Stops other music and starts the "Yes, I have" track. */
 function startYesHaveBgm() {
     stopAllBgm();
-    yesHaveBgm.play().catch(error => {
-        console.error("Could not play Yes, I have music:", error);
-    });
+    playSound(yesHaveBgm);
 }
 
 /** Stops other music and starts the victory music. */
 function startWinningBgm() {
     stopAllBgm();
-    winningBgm.play().catch(error => {
-        console.error("Could not play winning music:", error);
-    });
+    playSound(winningBgm);
 }
 
 /** Stops and resets the game background music. */
@@ -182,9 +188,7 @@ function startBossBgm() {
 
     if (bossBgm.paused) {
         bossBgm.currentTime = 0;
-        bossBgm.play().catch(error => {
-            console.error("Could not play Endboss music:", error);
-        });
+        playSound(bossBgm);
     }
 }
 
@@ -205,9 +209,7 @@ function pauseBossBgm() {
 function resumeGameBgm() {
     if (!canResumeGameBgm()) return;
 
-    gameBgm.play().catch(error => {
-        console.error("Could not resume game music:", error);
-    });
+    playSound(gameBgm);
 }
 
 /**
@@ -301,9 +303,7 @@ function handleStartScreenClick(event) {
     if (!event.target.closest("#start-screen")) return;
     if (!homeBgm.paused) return;
 
-    homeBgm.play().catch(error => {
-        console.error("Could not play home screen music:", error);
-    });
+    playSound(homeBgm);
 }
 
 /** Registers the game's keyboard, fullscreen, and click event listeners. */

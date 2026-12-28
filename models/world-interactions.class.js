@@ -38,9 +38,7 @@ class WorldInteractions {
     /** Plays the sound when an enemy is defeated. */
     playEnemyHitSound() {
         this.enemyHitSound.currentTime = 0;
-        this.enemyHitSound.play().catch(error => {
-            console.error("Could not play enemy hit sound:", error);
-        });
+        playSound(this.enemyHitSound);
     }
     /**
      * Checks whether the character's fin attack hits an enemy.
@@ -108,9 +106,7 @@ class WorldInteractions {
      */
     playHurtSound() {
         this.hurtSound.currentTime = 0;
-        this.hurtSound.play().catch(error => {
-            console.error("Could not play hurt sound:", error);
-        });
+        playSound(this.hurtSound);
     }
 
     /** Checks every thrown bubble for hits and removes used or off-screen bubbles. */
@@ -250,9 +246,7 @@ class WorldInteractions {
      */
     playCoinSound() {
         this.coinSound.currentTime = 0;
-        this.coinSound.play().catch(error => {
-            console.error("Could not play coin sound:", error);
-        });
+        playSound(this.coinSound);
     }
 
     /**
@@ -274,8 +268,6 @@ class WorldInteractions {
      */
     playBubbleSound() {
         this.bubbleSound.currentTime = 0;
-        this.bubbleSound.play().catch(error => {
-            console.error("Could not play bubble sound:", error);
-        });
+        playSound(this.bubbleSound);
     }
 }

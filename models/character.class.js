@@ -389,9 +389,7 @@ class Character extends MovableObject {
     /** Plays the loss sound when the character lacks enough poisoned bubbles. */
     playLossSound() {
         this.world.deadSound.currentTime = 0;
-        this.world.deadSound.play().catch(error => {
-            console.error("Could not play loss sound:", error);
-        });
+        playSound(this.world.deadSound);
     }
 
     /**
