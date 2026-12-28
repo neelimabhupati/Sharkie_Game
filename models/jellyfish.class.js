@@ -6,10 +6,19 @@
  */
 class Jellyfish extends MovableObject {
     /** Width of the jellyfish sprite. */
-    width = 100;
+    width = 135;
 
     /** Height of the jellyfish sprite. */
-    height = 100;
+    height = 135;
+
+    /** Collision box: a bit smaller than the image, so only the body hits. */
+    collisionOffsetX = 24;
+    collisionOffsetY = 14;
+    collisionWidth = 87;
+    collisionHeight = 104;
+
+    /** Lowest position, so the tentacles stay inside the canvas. */
+    maxY = 335;
 
     /** Whether the jellyfish is dead and should stop moving. */
     dead = false;

@@ -8,10 +8,16 @@ class PufferFish extends MovableObject {
     y = 360;
 
     /** Height of the puffer fish sprite. */
-    height = 65;
+    height = 90;
 
     /** Width of the puffer fish sprite. */
-    width = 80;
+    width = 110;
+
+    /** Collision box: a bit smaller than the image, so only the body hits. */
+    collisionOffsetX = 12;
+    collisionOffsetY = 14;
+    collisionWidth = 82;
+    collisionHeight = 62;
 
     /** Whether the puffer fish has been defeated. */
     dead = false;
