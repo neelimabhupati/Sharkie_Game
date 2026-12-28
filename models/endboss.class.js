@@ -387,7 +387,7 @@ class Endboss extends MovableObject {
      */
     isBossVisible() {
         const screenX = this.x + this.world.camera_x;
-        return screenX < this.world.canvas.width &&
+        return screenX < GAME_WIDTH &&
             screenX + this.width > 0;
     }
 
@@ -425,11 +425,21 @@ class Endboss extends MovableObject {
     drawDialogueBubble(ctx) {
         const moveX = Math.sin(Date.now() / 250) * 5;
         const moveY = Math.sin(Date.now() / 400) * 8;
-        const x = this.x - 210 + moveX;
+        const x = this.getBubbleX() + moveX;
         const y = this.y + 150 + moveY;
 
         this.drawBubbleShape(ctx, x, y);
         this.drawBubbleText(ctx, x, y);
+    }
+
+    /**
+     * Places the bubble in front of the boss, but never behind the menu buttons.
+     *
+     * @returns {number} Horizontal position of the speech bubble.
+     */
+    getBubbleX() {
+        const lastFreeX = 265 - this.world.camera_x;
+        return Math.min(this.x - 210, lastFreeX);
     }
 
     /**

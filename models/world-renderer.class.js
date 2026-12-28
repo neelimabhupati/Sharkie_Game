@@ -29,8 +29,7 @@ class WorldRenderer {
 
     /** Clears the entire game canvas. */
     clearCanvas() {
-        const world = this.world;
-        world.ctx.clearRect(0, 0, world.canvas.width, world.canvas.height);
+        this.world.ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
     }
 
     /**
@@ -42,27 +41,36 @@ class WorldRenderer {
         const world = this.world;
         if (!world.gameWon && !world.gameLost) return false;
         this.showReplayButton();
-        const image = world.gameWon ? world.winImage : world.loseImage;
-        this.drawResultImage(image);
+        if (world.gameWon) this.drawResultImage(world.winImage, 0, 0, GAME_WIDTH, GAME_HEIGHT);
+        else this.drawLoseScreen();
         return true;
     }
 
-    /** Shows the replay button at the position that fits the result image. */
+    /** Draws the lose screen from its background, title, and defeated Sharkie. */
+    drawLoseScreen() {
+        const world = this.world;
+        this.drawResultImage(world.loseBackground, 0, 0, GAME_WIDTH, GAME_HEIGHT);
+        this.drawResultImage(world.loseTitle, 130, 105, 460, 64);
+        this.drawResultImage(world.loseSharkie, 230, 130, 260, 319);
+    }
+
+    /** Shows the replay button. */
     showReplayButton() {
-        const button = document.getElementById("replay-button");
-        button.classList.toggle("is-lost", !this.world.gameWon);
-        button.style.display = "block";
+        document.getElementById("replay-button").style.display = "block";
     }
 
     /**
      * Draws a result image if it has loaded successfully.
      *
-     * @param {HTMLImageElement} image - The win or loss screen image.
+     * @param {HTMLImageElement} image - The image to draw.
+     * @param {number} x - Horizontal position.
+     * @param {number} y - Vertical position.
+     * @param {number} width - Display width.
+     * @param {number} height - Display height.
      */
-    drawResultImage(image) {
-        const world = this.world;
+    drawResultImage(image, x, y, width, height) {
         if (!image.complete || image.naturalWidth === 0) return;
-        world.ctx.drawImage(image, 0, 0, world.canvas.width, world.canvas.height);
+        this.world.ctx.drawImage(image, x, y, width, height);
     }
 
     /** Draws the status bars above the collectibles but below speech bubbles. */

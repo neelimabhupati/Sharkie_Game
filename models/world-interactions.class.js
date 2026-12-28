@@ -124,7 +124,7 @@ class WorldInteractions {
      */
     isOnScreen(object) {
         const screenX = object.x + this.camera_x;
-        return screenX < this.canvas.width && screenX + object.width > 0;
+        return screenX < GAME_WIDTH && screenX + object.width > 0;
     }
 
     /**

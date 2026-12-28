@@ -53,8 +53,14 @@ class World extends WorldInteractions {
     /** Whether the player has lost the game. */
     gameLost = false;
 
-    /** Image displayed when the player loses. */
-    loseImage = new Image();
+    /** Background of the lose screen. */
+    loseBackground = new Image();
+
+    /** Defeated Sharkie on the lose screen. */
+    loseSharkie = new Image();
+
+    /** "Game Over" title on the lose screen. */
+    loseTitle = new Image();
 
     /** Tracks whether the fin-attack key was already handled. */
     finKeyWasPressed = false;
@@ -98,11 +104,12 @@ class World extends WorldInteractions {
      */
     constructor(canvas, keyboard) {
         super();
-        this.ctx = canvas.getContext("2d");
-        this.canvas = canvas;
+        this.prepareCanvas(canvas);
         this.keyboard = keyboard;
         this.winImage.src = './images/Grafiken-Sharkie/6.Botones/Tittles/You win/Mesa de trabajo 1.png';
-        this.loseImage.src = './images/Grafiken-Sharkie/6.Botones/Tittles/Game Over/you lost the game.png';
+        this.loseBackground.src = './images/Grafiken-Sharkie/3. Background/Dark/1.png';
+        this.loseSharkie.src = './images/Grafiken-Sharkie/1.Sharkie/6.dead/1.Poisoned/12.png';
+        this.loseTitle.src = './images/Grafiken-Sharkie/6.Botones/Tittles/Game Over/Recurso 9.png';
         this.coinSound.volume = 0.2;
         this.bubbleSound.volume = 0.2;
         this.throwSound.volume = 0.12;
@@ -113,6 +120,20 @@ class World extends WorldInteractions {
         this.renderer = new WorldRenderer(this);
         this.renderer.draw();
         this.run();
+    }
+
+    /**
+     * Gives the canvas more pixels than game units so that images stay sharp.
+     *
+     * @param {HTMLCanvasElement} canvas - Canvas used to display the game.
+     */
+    prepareCanvas(canvas) {
+        canvas.width = GAME_WIDTH * RENDER_SCALE;
+        canvas.height = GAME_HEIGHT * RENDER_SCALE;
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.ctx.scale(RENDER_SCALE, RENDER_SCALE);
+        this.ctx.imageSmoothingQuality = "high";
     }
 
     /** Assigns this world to the character and all level enemies. */

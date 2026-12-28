@@ -36,6 +36,13 @@ const winningBgm = new Audio(
 winningBgm.loop = true;
 winningBgm.volume = 0.3;
 
+/** Logical game size; all positions in the game use these units. */
+const GAME_WIDTH = 720;
+const GAME_HEIGHT = 480;
+
+/** Canvas pixels per game unit; 2 keeps the images sharp on large screens. */
+const RENDER_SCALE = 2;
+
 /**
  * Plays a sound. Interrupted or blocked playback is normal browser behavior,
  * for example to save power in a background tab, so only real errors are logged.
