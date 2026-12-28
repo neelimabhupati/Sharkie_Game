@@ -1,5 +1,5 @@
 /**
- * Represents a jellyfish enemy that moves leftward across the screen.
+ * Represents a jellyfish enemy that swims up and down.
  * It can be animated while alive and stopped when defeated.
  *
  * @extends MovableObject
@@ -37,7 +37,7 @@ class Jellyfish extends MovableObject {
         this.loadImages(this.IMAGES_SWIMMING);
         this.x = x;
         this.y = y;
-        this.speed = 4;
+        this.speed = 1 + Math.random() * 0.8;
         this.animate();
     }
 
@@ -62,14 +62,16 @@ class Jellyfish extends MovableObject {
     }
 
     /**
-     * Starts the swimming animation loop.
-     * The jellyfish moves left each interval until it is dead.
+     * Starts the jellyfish's movement and swimming animation loops.
+     * The jellyfish moves up and down until it is dead.
      */
     animate() {
         setInterval(() => {
-            if (this.dead) return;
+            this.moveUpAndDown();
+        }, 1000 / 60);
 
-            this.x -= this.speed;
+        setInterval(() => {
+            if (this.dead) return;
             this.playAnimation(this.IMAGES_SWIMMING);
         }, 200);
     }

@@ -158,7 +158,6 @@ class WorldRenderer {
         }
 
         mo.draw(ctx);
-        mo.drawFrame(ctx);
 
         if (mo.otherDirection) {
             this.flipImageBack(mo);

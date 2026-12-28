@@ -41,25 +41,6 @@ class DrawbleObject {
     }
 
     /**
-     * Optional hook for drawing an object's frame; currently does nothing because hiding the red box.
-     * @param {CanvasRenderingContext2D} ctx - Canvas drawing context.
-     */
-    drawFrame(ctx) {
-        // if (this instanceof Character || this instanceof Chicken) {
-        //     const x = this.x + (this.collisionOffsetX ?? 0);
-        //     const y = this.y + (this.collisionOffsetY ?? 0);
-        //     const width = this.collisionWidth ?? this.width;
-        //     const height = this.collisionHeight ?? this.height;
-
-        //     ctx.beginPath();
-        //     ctx.lineWidth = 3;
-        //     ctx.strokeStyle = 'red';
-        //     ctx.rect(x, y, width, height);
-        //     ctx.stroke();
-        // }
-    }
-
-    /**
      * Loads images into the cache, keyed by their source paths.
      * @param {string[]} arr - Image file paths to load.
      */

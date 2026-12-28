@@ -11,6 +11,15 @@ class MovableObject extends DrawbleObject {
     /** Whether the object is facing the opposite direction. */
     otherDirection = false;
 
+    /** Vertical direction of enemies: 1 moves down, -1 moves up. */
+    directionY = Math.random() < 0.5 ? 1 : -1;
+
+    /** Highest position an enemy swims up to. */
+    minY = 50;
+
+    /** Lowest position an enemy swims down to. */
+    maxY = 360;
+
     /** Current vertical speed, affected by gravity. */
     speedY = 0;
 
@@ -174,6 +183,13 @@ class MovableObject extends DrawbleObject {
     /** Moves the object to the left by its current speed. */
     moveLeft() {
         this.x -= this.speed;
+    }
+
+    /** Moves the object up and down between its highest and lowest position. */
+    moveUpAndDown() {
+        this.y += this.speed * this.directionY;
+        if (this.y <= this.minY) this.directionY = 1;
+        if (this.y >= this.maxY) this.directionY = -1;
     }
 
     /**
