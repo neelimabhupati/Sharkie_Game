@@ -306,6 +306,15 @@ function handleStartScreenClick(event) {
     playSound(homeBgm);
 }
 
+/**
+ * Keeps the browser's context menu closed, which a right-click or a long press
+ * on a touch button would open during the game.
+ */
+function disableContextMenu() {
+    const gameContainer = document.getElementById("game-container");
+    gameContainer.addEventListener("contextmenu", event => event.preventDefault());
+}
+
 /** Registers the game's keyboard, fullscreen, and click event listeners. */
 function addGameEventListeners() {
     document.addEventListener("fullscreenchange", handleFullscreenChange);
@@ -352,6 +361,7 @@ function releaseTouchKey(event, key) {
 
 applyMuteState();
 addGameEventListeners();
+disableContextMenu();
 setupTouchControl("touch-up", "UP");
 setupTouchControl("touch-left", "LEFT");
 setupTouchControl("touch-down", "DOWN");
