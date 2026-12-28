@@ -67,6 +67,7 @@ This project uses plain HTML, CSS, and JavaScript. No build step is required.
 
 **Game development:** Neelima Bhupati  
 **Graphics and character assets:** Sharkie asset pack  
+**Icons:** Google Material Icons (Apache License 2.0)  
 **Project inspiration:** El Pollo Loco tutorial project  
 **Music sources:** Freesound and Pixabay Music
 

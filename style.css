@@ -84,10 +84,22 @@ h1 {
     padding: 0;
     border: 2px solid #8fffea1f;
     border-radius: 10px;
-    background: rgba(30, 5, 224, 0.053);
+    background: rgba(7, 59, 102, 0.55);
     color: #fff;
     font: 700 24px "Luckiest Guy", Arial, sans-serif;
     cursor: pointer;
+}
+
+.icon-sprite {
+    display: none;
+}
+
+/* the icon size follows the font size of its button */
+.icon {
+    width: 1.2em;
+    height: 1.2em;
+    fill: currentColor;
+    pointer-events: none;
 }
 
 #volume-button {
@@ -120,7 +132,8 @@ h1 {
 }
 
 #fullscreen-button:hover,
-#home-button:hover {
+#home-button:hover,
+.volume-button:hover {
     background: #b8fff4;
     color: #073b66;
 }

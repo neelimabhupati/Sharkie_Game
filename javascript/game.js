@@ -119,7 +119,7 @@ function setAudioTracksMuted() {
 
 /** Updates the volume buttons to show the current mute state. */
 function updateVolumeButtons() {
-    const icon = audioMuted ? "🔇" : "🔊";
+    const icon = audioMuted ? "volume-off" : "volume-up";
     const label = audioMuted ? "Unmute audio" : "Mute audio";
 
     updateVolumeButton("home-volume-button", icon, label);
@@ -129,14 +129,23 @@ function updateVolumeButtons() {
 /**
  * Updates a volume button's icon and accessible label.
  * @param {string} buttonId - ID of the button to update.
- * @param {string} icon - Icon to display.
+ * @param {string} icon - Name of the icon to display.
  * @param {string} label - Accessible label and tooltip text.
  */
 function updateVolumeButton(buttonId, icon, label) {
     const button = document.getElementById(buttonId);
-    button.textContent = icon;
+    setButtonIcon(button, icon);
     button.setAttribute("aria-label", label);
     button.title = label;
+}
+
+/**
+ * Shows another Google icon on a button.
+ * @param {HTMLButtonElement} button - Button that contains an icon.
+ * @param {string} icon - Icon name without the "icon-" prefix.
+ */
+function setButtonIcon(button, icon) {
+    button.querySelector("use").setAttribute("href", `#icon-${icon}`);
 }
 
 /** Applies the current mute state to sounds owned by the game world. */
@@ -252,6 +261,7 @@ function handleFullscreenChange() {
     const isFullscreen = Boolean(document.fullscreenElement);
     const label = isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
 
+    setButtonIcon(button, isFullscreen ? "fullscreen-exit" : "fullscreen");
     button.setAttribute("aria-label", label);
     button.title = label;
 }
