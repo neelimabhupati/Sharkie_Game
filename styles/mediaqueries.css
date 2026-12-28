@@ -112,8 +112,8 @@
         left: 12px;
         bottom: 12px;
         display: grid;
-        grid-template-columns: repeat(3, 46px);
-        grid-template-rows: repeat(2, 46px);
+        grid-template-columns: repeat(3, 52px);
+        grid-template-rows: repeat(2, 52px);
         gap: 5px;
     }
 
@@ -160,15 +160,21 @@
         position: absolute;
         right: 12px;
         bottom: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
+        display: grid;
+        grid-template-columns: repeat(2, 52px);
+        gap: 12px;
+    }
+
+    #touch-tail-attack {
+        grid-column: 1 / -1;
+        justify-self: center;
     }
 
     .touch-actions button {
-        width: 104px;
-        height: 42px;
-        font-size: 13px;
+        width: 52px;
+        height: 52px;
+        padding: 2px;
+        font-size: 12px;
     }
 }
 
